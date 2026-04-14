@@ -1,0 +1,199 @@
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+
+local player = Players.LocalPlayer
+local gui = Instance.new("ScreenGui", player:WaitForChild("PlayerGui"))
+gui.Name = "TanX_UI"
+
+--// OPEN BUTTON
+local openBtn = Instance.new("TextButton")
+openBtn.Size = UDim2.new(0, 120, 0, 40)
+openBtn.Position = UDim2.new(0, 20, 0.5, -20)
+openBtn.Text = "Open UI"
+openBtn.BackgroundColor3 = Color3.fromRGB(25,25,25)
+openBtn.TextColor3 = Color3.new(1,1,1)
+openBtn.Parent = gui
+
+--// MAIN FRAME
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 420, 0, 300)
+frame.Position = UDim2.new(0.5, -210, 0.5, -150)
+frame.BackgroundColor3 = Color3.fromRGB(20,20,20)
+frame.Visible = false
+frame.Parent = gui
+
+--// DRAG
+local dragging, dragStart, startPos
+
+frame.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		dragging = true
+		dragStart = input.Position
+		startPos = frame.Position
+	end
+end)
+
+frame.InputEnded:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		dragging = false
+	end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+	if dragging then
+		local delta = input.Position - dragStart
+		frame.Position = UDim2.new(
+			startPos.X.Scale,
+			startPos.X.Offset + delta.X,
+			startPos.Y.Scale,
+			startPos.Y.Offset + delta.Y
+		)
+	end
+end)
+
+--// OPEN / CLOSE
+openBtn.MouseButton1Click:Connect(function()
+	frame.Visible = true
+end)
+
+--// TOP BAR
+local top = Instance.new("Frame", frame)
+top.Size = UDim2.new(1,0,0,30)
+top.BackgroundColor3 = Color3.fromRGB(30,30,30)
+
+local close = Instance.new("TextButton", top)
+close.Size = UDim2.new(0,30,1,0)
+close.Position = UDim2.new(1,-30,0,0)
+close.Text = "X"
+close.BackgroundColor3 = Color3.fromRGB(200,50,50)
+close.TextColor3 = Color3.new(1,1,1)
+
+close.MouseButton1Click:Connect(function()
+	frame.Visible = false
+end)
+
+--// TABS SYSTEM
+local tabButtons = Instance.new("Frame", frame)
+tabButtons.Size = UDim2.new(0,100,1,-30)
+tabButtons.Position = UDim2.new(0,0,0,30)
+tabButtons.BackgroundColor3 = Color3.fromRGB(25,25,25)
+
+local pages = Instance.new("Frame", frame)
+pages.Size = UDim2.new(1,-100,1,-30)
+pages.Position = UDim2.new(0,100,0,30)
+pages.BackgroundColor3 = Color3.fromRGB(18,18,18)
+
+local function createTab(name)
+	local btn = Instance.new("TextButton", tabButtons)
+	btn.Size = UDim2.new(1,0,0,35)
+	btn.Text = name
+	btn.BackgroundColor3 = Color3.fromRGB(35,35,35)
+	btn.TextColor3 = Color3.new(1,1,1)
+
+	local page = Instance.new("Frame", pages)
+	page.Size = UDim2.new(1,0,1,0)
+	page.BackgroundTransparency = 1
+	page.Visible = false
+
+	btn.MouseButton1Click:Connect(function()
+		for _,v in pairs(pages:GetChildren()) do
+			if v:IsA("Frame") then v.Visible = false end
+		end
+		page.Visible = true
+	end)
+
+	return page
+end
+
+local tab1 = createTab("Main")
+local tab2 = createTab("Settings")
+
+tab1.Visible = true
+
+--// BUTTON
+local button = Instance.new("TextButton", tab1)
+button.Size = UDim2.new(0,150,0,40)
+button.Position = UDim2.new(0,10,0,10)
+button.Text = "Click Me"
+button.BackgroundColor3 = Color3.fromRGB(40,40,40)
+button.TextColor3 = Color3.new(1,1,1)
+
+button.MouseButton1Click:Connect(function()
+	print("Button clicked!")
+end)
+
+--// TOGGLE
+local toggle = Instance.new("TextButton", tab1)
+toggle.Size = UDim2.new(0,150,0,40)
+toggle.Position = UDim2.new(0,10,0,60)
+toggle.Text = "Toggle: OFF"
+
+local state = false
+toggle.MouseButton1Click:Connect(function()
+	state = not state
+	toggle.Text = state and "Toggle: ON" or "Toggle: OFF"
+end)
+
+--// SLIDER
+local sliderBar = Instance.new("Frame", tab1)
+sliderBar.Size = UDim2.new(0,200,0,10)
+sliderBar.Position = UDim2.new(0,10,0,120)
+sliderBar.BackgroundColor3 = Color3.fromRGB(50,50,50)
+
+local fill = Instance.new("Frame", sliderBar)
+fill.Size = UDim2.new(0.5,0,1,0)
+fill.BackgroundColor3 = Color3.fromRGB(0,150,255)
+
+local draggingSlider = false
+
+sliderBar.InputBegan:Connect(function(i)
+	if i.UserInputType == Enum.UserInputType.MouseButton1 then
+		draggingSlider = true
+	end
+end)
+
+sliderBar.InputEnded:Connect(function()
+	draggingSlider = false
+end)
+
+UserInputService.InputChanged:Connect(function(i)
+	if draggingSlider and i.UserInputType == Enum.UserInputType.MouseMovement then
+		local x = math.clamp((i.Position.X - sliderBar.AbsolutePosition.X) / sliderBar.AbsoluteSize.X, 0, 1)
+		fill.Size = UDim2.new(x,0,1,0)
+	end
+end)
+
+--// DROPDOWN
+local dropdown = Instance.new("TextButton", tab1)
+dropdown.Size = UDim2.new(0,150,0,40)
+dropdown.Position = UDim2.new(0,10,0,150)
+dropdown.Text = "Dropdown"
+
+local list = Instance.new("Frame", dropdown)
+list.Size = UDim2.new(1,0,0,0)
+list.Position = UDim2.new(0,0,1,0)
+list.BackgroundColor3 = Color3.fromRGB(35,35,35)
+list.ClipsDescendants = true
+
+local open = false
+local options = {"Option 1","Option 2","Option 3"}
+
+dropdown.MouseButton1Click:Connect(function()
+	open = not open
+	list.Size = open and UDim2.new(1,0,0,90) or UDim2.new(1,0,0,0)
+end)
+
+for i,v in ipairs(options) do
+	local opt = Instance.new("TextButton", list)
+	opt.Size = UDim2.new(1,0,0,30)
+	opt.Position = UDim2.new(0,0,0,(i-1)*30)
+	opt.Text = v
+	opt.BackgroundColor3 = Color3.fromRGB(45,45,45)
+	opt.TextColor3 = Color3.new(1,1,1)
+
+	opt.MouseButton1Click:Connect(function()
+		dropdown.Text = v
+		open = false
+		list.Size = UDim2.new(1,0,0,0)
+	end)
+end
